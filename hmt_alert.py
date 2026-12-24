@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Alert when a watch on hmtwatches.in becomes buyable. Standard library only.
+"""Alert when a men's watch on hmtwatches.in/mens becomes buyable. Standard library only.
 
   python3 hmt_alert.py --test            send a test notification and show what it detects
   python3 hmt_alert.py                   check once (for GitHub Actions)
   python3 hmt_alert.py --loop 120        check every 120 seconds (own computer / phone)
 """
 import json, os, re, sys, time, urllib.request
+from http.cookiejar import CookieJar
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
-from urllib.parse import urljoin
+from urllib.parse import unquote, urlencode, urljoin
 
 BASE = os.environ.get("HMT_BASE", "https://www.hmtwatches.in/")
 TOPIC = os.environ.get("NTFY_TOPIC", "")
 STATE = "state.json"
-LIST_PAGES = ["", "cooming_soon", "hmt_premium_watches"]   # site's own spelling
 BLOCKERS = ("out of stock", "sold out", "coming soon", "notify me")
 
 
@@ -80,12 +80,30 @@ def name_of(url):
 
 
 def discover():
+    """The men's list, requested the same way hmtwatches.in/mens does it in a browser."""
+    jar = CookieJar()
+    web = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    web.addheaders = [("User-Agent", "Mozilla/5.0 (personal stock alert)")]
+    mens = urljoin(BASE, "mens")
     found = set()
-    for path in LIST_PAGES:
-        try:
-            found |= fetch(urljoin(BASE, path)).links
-        except Exception as e:
-            print("could not read list page", path or "home", e)
+    try:
+        web.open(mens, timeout=30).read()
+        web.open(urljoin(BASE, "hmt-hello"), timeout=30).read()   # sets the session cookies
+        token = next((unquote(c.value) for c in jar if c.name == "XSRF-TOKEN"), "")
+        for count in range(1, 51):                                # each step is one "Load more"
+            body = urlencode({"load_more_count": count, "menu_val": "", "gender_type": 1}).encode()
+            req = urllib.request.Request(urljoin(BASE, "filter_products"), data=body, headers={
+                "X-XSRF-TOKEN": token, "X-Requested-With": "XMLHttpRequest", "Referer": mens})
+            with web.open(req, timeout=30) as r:
+                html = json.load(r)["html"]
+            page = Page()
+            page.feed(html)
+            if not page.links - found:
+                break
+            found |= page.links
+    except Exception as e:
+        print("could not read the men's list:", e)
+        return set()          # a partial list would cause false alerts later
     return found
 
 
@@ -94,10 +112,15 @@ def check():
         with open(STATE) as f:
             state = json.load(f)
     except FileNotFoundError:
-        state = {"watches": {}, "broken": False}
+        state = {}
+    if state.get("scope") != "mens":
+        state = {"scope": "mens", "watches": {}, "broken": False}
     first_run = not state["watches"]
     found = discover()
-    urls = sorted(found | set(state["watches"]))   # keep watching ones that leave the homepage
+    urls = sorted(found)
+    if found:                                      # gone from the list = not buyable any more
+        for u in set(state["watches"]) - found:
+            state["watches"][u] = "unavailable"
     with ThreadPoolExecutor(max_workers=4) as pool:
         results = dict(zip(urls, pool.map(status, urls)))
 
