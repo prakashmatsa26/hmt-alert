@@ -1,0 +1,32 @@
+name: HMT watch alert
+on:
+  schedule:
+    - cron: "3-58/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Test run (send a test alert, list what is detected)"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: hmt-alert
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 hmt_alert.py ${{ inputs.test && '--test' || '' }}
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      - name: Save what was seen
+        run: |
+          [ -f state.json ] || exit 0
+          git add state.json
+          git diff --cached --quiet && exit 0
+          git config user.name hmt-bot
+          git config user.email hmt-bot@users.noreply.github.com
+          git commit -m "Update watch status"
+          git push
