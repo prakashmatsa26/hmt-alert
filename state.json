@@ -1,5 +1,5 @@
 {
- "broken": true,
+ "broken": false,
  "scope": "mens",
  "watches": {
   "https://www.hmtwatches.in/product-1039-hmt-sangam-mgss-05-maroon": "unavailable",
@@ -14,7 +14,7 @@
   "https://www.hmtwatches.in/product-1111-hmt-kohinoor-quartz-b1-green-hq": "unavailable",
   "https://www.hmtwatches.in/product-1112-hmt-kohinoor-quartz-b1-pink-sunray": "unavailable",
   "https://www.hmtwatches.in/product-1115-hmt-janata-automatic-white": "unavailable",
-  "https://www.hmtwatches.in/product-1135-hmt-stellar-dasl-01-blue": "unavailable",
+  "https://www.hmtwatches.in/product-1135-hmt-stellar-dasl-01-blue": "available",
   "https://www.hmtwatches.in/product-1136-hmt-stellar-dasl-02-blue-white-stich-strap": "unavailable",
   "https://www.hmtwatches.in/product-1144-hmt-janata-automatic-black": "unavailable",
   "https://www.hmtwatches.in/product-1148-hmt-kohinoor-quartz-b1-silver": "unavailable",
@@ -24,7 +24,7 @@
   "https://www.hmtwatches.in/product-1166-hmt-vijay-lum-quartz-yellow": "unavailable",
   "https://www.hmtwatches.in/product-1167-hmt-vijay-lum-quartz-grey": "unavailable",
   "https://www.hmtwatches.in/product-1171-hmt-kohinoor-quartz-b1-dark-blue-sunray": "unavailable",
-  "https://www.hmtwatches.in/product-1178-hmt-mens-gandaberunda-jgsl-01": "available",
+  "https://www.hmtwatches.in/product-1178-hmt-mens-gandaberunda-jgsl-01": "unavailable",
   "https://www.hmtwatches.in/product-1180-hmt-mens-gandaberunda-jgss-01": "unavailable",
   "https://www.hmtwatches.in/product-1182-hmt-vijay-lum-quartz-blue": "unavailable",
   "https://www.hmtwatches.in/product-1205-hmt-sangam-mgss-06-white": "unavailable",
@@ -70,7 +70,7 @@
   "https://www.hmtwatches.in/product-154-hmt-stellar-dass-04-turquoise-blue": "unavailable",
   "https://www.hmtwatches.in/product-155-hmt-stellar-dass-04-white": "unavailable",
   "https://www.hmtwatches.in/product-178-hmt-stellar-dasl-02-maroon": "unavailable",
-  "https://www.hmtwatches.in/product-194-hmt-stellar-dasl-01-white": "unavailable",
+  "https://www.hmtwatches.in/product-194-hmt-stellar-dasl-01-white": "available",
   "https://www.hmtwatches.in/product-196-hmt-stellar-dasl-01-blue": "unavailable",
   "https://www.hmtwatches.in/product-211-hmt-economic-ogsl-03-white": "available",
   "https://www.hmtwatches.in/product-233-hmt-stellar-dasl-01-b-maroon": "unavailable",
@@ -110,6 +110,7 @@
   "https://www.hmtwatches.in/product-908-hmt-kedar-premium-gp-white2": "available",
   "https://www.hmtwatches.in/product-909-hmt-kedar-premium-gp-silver-stone": "unavailable",
   "https://www.hmtwatches.in/product-965-hmt-kohinoor-automatic-light-blue-sunray": "unavailable",
-  "https://www.hmtwatches.in/product-986-hmt-kohinoor-automatic-maroon": "unavailable"
+  "https://www.hmtwatches.in/product-986-hmt-kohinoor-automatic-maroon": "unavailable",
+  "https://www.hmtwatches.in/product-992-hmt-himalaya-quartz-silver-ips": "unavailable"
  }
 }
