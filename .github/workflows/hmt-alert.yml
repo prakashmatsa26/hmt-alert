@@ -15,13 +15,24 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
-      - run: python3 hmt_alert.py ${{ inputs.test && '--test' || '' }}
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Check every 5 minutes
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TEST: ${{ inputs.test }}
+        run: |
+          if [ "$TEST" = "true" ]; then python3 hmt_alert.py --test; exit; fi
+          while [ $SECONDS -lt 19800 ]; do
+            date
+            python3 -u hmt_alert.py || echo "check failed, will retry"
+            sleep $((300 - SECONDS % 300))
+          done
       - name: Save what was seen
+        if: always()
         run: |
           [ -f state.json ] || exit 0
           git add state.json
@@ -29,4 +40,5 @@ jobs:
           git config user.name hmt-bot
           git config user.email hmt-bot@users.noreply.github.com
           git commit -m "Update watch status"
+          git pull --rebase
           git push
